@@ -60,7 +60,7 @@ describe("chặn ghi chéo nhà", () => {
     await expect(stranger("insert into chores (household_id, title, effort, rrule) values ($1, 'x', 1, 'FREQ=DAILY')", [HOUSE]))
       .rejects.toThrow(/row-level security/);
     expect((await stranger("update chores set title = 'x'")).affectedRows).toBe(0);
-    expect((await stranger("delete from expenses")).affectedRows).toBe(0);
+    await expect(stranger("delete from expenses")).rejects.toThrow(/permission denied/);
   });
 
   it("không chuyển được dữ liệu của mình sang nhà khác", async () => {
@@ -139,41 +139,6 @@ describe("dữ liệu cá nhân", () => {
   it("tự sửa tên mình, không sửa được tên người khác", async () => {
     expect((await huy("update members set display_name = 'Huy Lê' where id = $1", [mHuy])).affectedRows).toBe(1);
     expect((await huy("update members set display_name = 'x' where id = $1", [mNam])).affectedRows).toBe(0);
-  });
-});
-
-describe("khoản chi", () => {
-  const insert = (payer: string, creator: string, share = 100) => [
-    `with e as (insert into expenses (household_id, payer_id, amount_vnd, category, created_by)
-       values ($1, $2, 100, 'Khác', $3) returning id, household_id)
-     select id from e`, [HOUSE, payer, creator], share] as const;
-
-  /** Ghi khoản chi và phần chia trong một transaction, như RPC sẽ làm. */
-  const addExpense = (user: string, payer: string, share: number) =>
-    db.transaction(async (tx) => {
-      await tx.query("select set_config('request.jwt.claim.sub', $1, true)", [user]);
-      await tx.exec("set local role authenticated");
-      const [sql, params] = insert(payer, mHuy);
-      const { rows } = await tx.query<{ id: string }>(sql, [...params]);
-      await tx.query("insert into expense_splits values ($1, $2, $3, $4)", [HOUSE, rows[0].id, payer, share]);
-      return rows[0].id;
-    });
-
-  it("tổng phần chia phải bằng số tiền", async () => {
-    await expect(addExpense(HUY, mHuy, 99)).rejects.toThrow(/EXPENSE_SPLIT_MISMATCH/);
-    await expect(addExpense(HUY, mHuy, 100)).resolves.toBeTruthy();
-  });
-
-  it("member chỉ ghi được khoản mình trả", async () => {
-    await expect(addExpense(HUY, mNam, 100)).rejects.toThrow(/row-level security/);
-  });
-
-  it("member chỉ xoá được khoản mình tạo trong 24 giờ", async () => {
-    const fresh = await addExpense(HUY, mHuy, 100);
-    expect((await nam("delete from expenses where id = $1", [fresh])).affectedRows).toBe(0);
-    expect((await huy("delete from expenses where id = $1", [fresh])).affectedRows).toBe(1);
-    expect((await huy("delete from expenses where created_at < now() - interval '1 day'")).affectedRows).toBe(0);
-    await expect(huy("update expenses set created_at = now()")).rejects.toThrow(/permission denied/);
   });
 });
 

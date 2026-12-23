@@ -7,7 +7,6 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
   Muốn đổi thì thêm dòng vào `role_permissions`.
 - **Đổi vai trò và cấp quyền lẻ chỉ Admin làm được**, kể cả khi người khác có `members.manage` (quyền này chỉ cho
   mời Thành viên và vô hiệu hoá người không phải Admin). Lý do: chặn tự nâng quyền.
-- **Khoản chi từ quỹ** (`source = 'fund'`) không có người trả và không có phần chia, nên không tạo nợ.
 - **Mỗi tài khoản chỉ thuộc một nhà** đang hoạt động.
 - **Link mời dùng một lần, hạn 7 ngày**: mời 3 người thì tạo 3 link.
 
@@ -17,7 +16,20 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
 - **Chỉ người được giao và người có `schedule.manage` đánh dấu xong được.** Quản lý bấm hộ thì điểm tính cho người được giao.
 - **Ai cũng tạo được việc một lần** cho mình hoặc để trống; giao cho người khác cần `schedule.manage`.
 
+- **Khoản chi từ quỹ có tính vào nợ, theo mức góp:** tiền quỹ đã tiêu coi như mọi người cùng trả theo tỷ lệ đã góp
+  (cộng dồn cả lịch sử); so với phần phải chịu ra chênh lệch. Góp đều thì không ai nợ; tiền quỹ chưa tiêu không tạo nợ.
+- **Nợ chỉ trừ khi người nhận xác nhận.** Khoản đang chờ không bị nhắc chuyển lần nữa.
+- **Đóng hoá đơn chọn nguồn tiền mỗi lần:** người phụ trách ứng, hoặc quỹ chung (cần `fund.manage`).
+- **Cả nhà xem được toàn bộ sổ nợ.**
+
 ## Kỹ thuật
+- **Phần lẻ dồn cho người trả** ở cả chia đều và theo tỷ lệ; người trả không tham gia hoặc trả từ quỹ thì về người đầu tiên.
+- **Khoản chi chỉ ghi qua RPC** (`save_expense`, `pay_bill`, `delete_expense`); quyền ghi thẳng bảng đã thu hồi.
+- **Muốn hoàn tác hoá đơn đã đóng thì xoá khoản chi của nó.**
+- **Quỹ không được âm, không ai rút quá phần đã góp** (trigger `private.check_fund`).
+- **Xoay vòng hoá đơn tính bằng SQL** (`private.bill_assignee`) để cron giai đoạn 3 gọi lại `ensure_bill_cycles()`.
+- **VietQR:** `get_payment_info` chỉ trả tài khoản khi người gọi đang nợ và người kia đang được nhận. Ảnh lấy từ
+  img.vietqr.io nên số tài khoản có gửi tới dịch vụ này, theo đặc tả.
 - **Ngày lặp tính bằng TypeScript** (`src/lib/domain/recurrence.ts`), DB chỉ nhận danh sách ngày. Chưa có cron nên lịch được
   bù khi có người mở Hôm nay hoặc Việc nhà. Chỉ nhận 4 dạng rrule do app tạo.
 - **Ngày 29–31 hằng tháng:** tháng ngắn lấy ngày cuối tháng.

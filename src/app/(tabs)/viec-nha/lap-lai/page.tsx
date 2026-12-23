@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { z } from "zod";
+import { BackLink } from "@/components/back-link";
 import { PageTitle } from "@/components/centered-page";
 import { ChoreList } from "@/components/chores/chore-list";
 import { can, requireMember } from "@/lib/auth";
@@ -35,9 +35,7 @@ export default async function RecurringChoresPage() {
   return (
     <>
       <div className="space-y-2">
-        <Link href="/viec-nha" className="inline-flex h-11 items-center text-sm text-primary underline-offset-4 hover:underline">
-          ← Lịch tuần
-        </Link>
+        <BackLink href="/viec-nha">Lịch tuần</BackLink>
         <PageTitle title="Việc lặp lại">
           {canManage ? "Lịch được sinh sẵn cho 14 ngày tới." : "Chỉ người được giao quản lý việc nhà mới sửa được."}
         </PageTitle>

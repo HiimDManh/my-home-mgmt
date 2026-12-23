@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { can, requireMember } from "@/lib/auth";
 import { ROLE_LABEL, ROLES } from "@/lib/domain/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { BankForm } from "./bank-form";
 import { InviteForm } from "./invite-form";
 
 export const metadata: Metadata = { title: "Nhà" };
@@ -15,11 +16,12 @@ const membersSchema = z.array(z.object({ id: z.uuid(), display_name: z.string(),
 export default async function HomePage() {
   const me = await requireMember();
   const supabase = await createClient();
-  const [{ data, error }, canInvite] = await Promise.all([
+  const [{ data, error }, bank, canInvite] = await Promise.all([
     supabase.from("members").select("id, display_name, role").eq("active", true).order("created_at"),
+    supabase.from("member_private").select("bank_bin, bank_account, bank_account_name").eq("member_id", me.id).maybeSingle(),
     can("members.manage"),
   ]);
-  if (error) throw new Error(error.message);
+  if (error ?? bank.error) throw new Error((error ?? bank.error)?.message);
   const members = membersSchema.parse(data);
 
   return (
@@ -40,6 +42,13 @@ export default async function HomePage() {
         </ul>
       </section>
       {canInvite && <InviteForm roles={me.role === "admin" ? ["member", "manager", "admin"] : ["member"]} />}
+      <BankForm
+        initial={{
+          bin: bank.data?.bank_bin ?? "",
+          account: bank.data?.bank_account ?? "",
+          accountName: bank.data?.bank_account_name ?? "",
+        }}
+      />
       <form action={signOut}>
         <Button type="submit" variant="outline" className="h-11 w-full">Đăng xuất</Button>
       </form>

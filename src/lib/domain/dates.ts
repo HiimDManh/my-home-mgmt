@@ -37,3 +37,26 @@ export function relativeDay(date: DateString, today: DateString): string {
   if (diff === -1) return "Hôm qua";
   return `${WEEKDAYS[weekdayIndex(date)]} ${shortDate(date)}`;
 }
+
+/** Tháng dạng "yyyy-MM". */
+export type MonthString = string;
+export const monthOf = (date: DateString): MonthString => date.slice(0, 7);
+
+export function addMonths(month: MonthString, count: number): MonthString {
+  const [year, index] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, index - 1 + count, 1)).toISOString().slice(0, 7);
+}
+
+export const monthRange = (month: MonthString) => ({
+  from: `${month}-01`,
+  to: addDays(`${addMonths(month, 1)}-01`, -1),
+});
+
+/** "2026-12" → "Tháng 12/2026" */
+export const monthLabel = (month: MonthString) => `Tháng ${Number(month.slice(5))}/${month.slice(0, 4)}`;
+
+/** Tham số ?thang= trên URL; sai hoặc ở tương lai thì về tháng này. */
+export function parseMonth(value: unknown, today: DateString): MonthString {
+  const current = monthOf(today);
+  return typeof value === "string" && /^20\d\d-(0[1-9]|1[0-2])$/.test(value) && value <= current ? value : current;
+}

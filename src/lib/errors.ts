@@ -12,6 +12,14 @@ const MESSAGES: Record<string, string> = {
   TOO_LATE: "Đã quá 24 giờ nên không hoàn tác được.",
   SWAP_CLOSED: "Lời nhờ này đã được xử lý.",
   MEMBER_INACTIVE: "Người này không còn trong nhà.",
+  PAYER_FORBIDDEN: "Bạn chỉ ghi được khoản do mình trả.",
+  EXPENSE_LOCKED: "Đã quá 24 giờ, nhờ Admin sửa giúp.",
+  EXPENSE_SPLIT_MISMATCH: "Tổng phần chia chưa khớp số tiền.",
+  FUND_OVERDRAWN: "Quỹ không đủ tiền cho thay đổi này.",
+  NOT_YOUR_BILL: "Hoá đơn này không giao cho bạn.",
+  ALREADY_PAID: "Hoá đơn này đã đóng rồi.",
+  SETTLEMENT_CONFIRMED: "Khoản này đã được xác nhận.",
+  NOT_IN_DEBT: "Bạn không còn nợ người này. Tải lại trang để xem số mới.",
   LAST_ADMIN: "Nhà phải luôn có ít nhất một Admin.",
 };
 
