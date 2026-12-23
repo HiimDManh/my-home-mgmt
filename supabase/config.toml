@@ -1,0 +1,21 @@
+# Cấu hình cho Supabase CLI. Project trên cloud: `npx supabase link` rồi `npm run db:push`.
+project_id = "nha-minh"
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+
+[auth.email.template.magic_link]
+subject = "Link đăng nhập Nhà Mình"
+content_path = "./supabase/templates/login.html"
+
+[auth.email.template.confirmation]
+subject = "Link đăng nhập Nhà Mình"
+content_path = "./supabase/templates/login.html"
