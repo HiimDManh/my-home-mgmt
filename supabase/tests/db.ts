@@ -11,6 +11,7 @@ const SUPABASE_STUB = `
   create role service_role nologin bypassrls;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  create publication supabase_realtime;
   create schema auth;
   grant usage on schema auth to anon, authenticated, service_role;
   create table auth.users (

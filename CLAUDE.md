@@ -22,8 +22,9 @@ Cho 4 anh em ở chung căn hộ tại Việt Nam. UI tiếng Việt, tiền VN�
 - `src/app/(tabs)`: 4 tab `/`, `/viec-nha`, `/chi-tieu`, `/nha`; ngoài tab: `dang-nhap`, `tao-nha`, `moi/[token]`, `auth`
 - `src/lib/auth.ts`: `requireMember()`, `can(key)`; `src/lib/errors.ts`: mã lỗi SQL → tiếng Việt
 - `src/lib/domain`: hàm thuần có unit test, không import UI/DB
+- `src/lib/data`: đọc dữ liệu (`board.ts` dùng chung server/trình duyệt); `src/components/chores`: màn việc nhà
 - `src/lib/schemas`: Zod dùng chung client/server; `src/components/ui`: shadcn (Base UI)
-- `supabase/migrations`: schema → quyền → RLS → onboarding; `supabase/seed.sql`: dữ liệu mẫu
+- `supabase/migrations`: schema → quyền → RLS → onboarding → việc nhà; `supabase/seed.sql`: dữ liệu mẫu
 
 ## Quy tắc
 - Stack bắt buộc: Next.js App Router, TS strict, Tailwind, shadcn/ui, Supabase, TanStack Query, React Hook Form,
@@ -32,6 +33,9 @@ Cho 4 anh em ở chung căn hộ tại Việt Nam. UI tiếng Việt, tiền VN�
 - Tiền là số nguyên VNĐ (`bigint` trong DB), không float; phần lẻ khi chia đều dồn cho người trả.
 - Logic nghiệp vụ viết ở `src/lib/domain` kèm test.
 - Quyền kiểm tra ở DB: RLS + `has_permission()`. UI ẩn nút chỉ để tiện.
+- Màn cần cập nhật ngay: server tải lần đầu, TanStack Query làm mới, realtime gọi `invalidateQueries` (`query-provider.tsx`);
+  ghi qua Server Action. Hàm mà server cần gọi không được đặt trong file `"use client"`.
+- Ngày là chuỗi `yyyy-MM-dd` theo giờ VN, dùng `src/lib/domain/dates.ts`.
 - Dữ liệu từ Supabase phải parse bằng Zod trước khi dùng.
 - Không commit secret; biến mới thì cập nhật `.env.example`.
 
