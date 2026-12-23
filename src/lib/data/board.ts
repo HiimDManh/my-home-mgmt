@@ -19,6 +19,7 @@ const swapSchema = z.object({
   instance_id: z.uuid(),
   from_member: z.uuid(),
   to_member: z.uuid(),
+  status: z.enum(["pending", "awaiting"]), // awaiting = đã nhận lời, chờ người quản lý lịch duyệt
   chore_instances: z.object({ title: z.string(), effort: z.number(), due_date: z.string() }),
 });
 const boardSchema = z.object({
@@ -47,8 +48,8 @@ export async function fetchBoard(supabase: SupabaseClient, from: DateString, to:
       .order("title"),
     supabase
       .from("swap_requests")
-      .select("id, instance_id, from_member, to_member, chore_instances(title, effort, due_date)")
-      .eq("status", "pending")
+      .select("id, instance_id, from_member, to_member, status, chore_instances(title, effort, due_date)")
+      .in("status", ["pending", "awaiting"])
       .order("created_at"),
   ]);
   const error = members.error ?? tasks.error ?? swaps.error;

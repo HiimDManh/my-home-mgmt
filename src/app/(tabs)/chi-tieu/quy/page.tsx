@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { PageTitle } from "@/components/centered-page";
 import { DeleteFundEntry, FundForm } from "@/components/finance/fund-views";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Quỹ chung" };
 
 export default async function FundPage() {
   const context = await getFinanceContext();
+  if (!context.features.fund) redirect("/chi-tieu");
   const [ledger, entries] = await Promise.all([getLedger(), getFundEntries()]);
   const contributed = ledger.reduce((acc, row) => acc + row.contributed, 0);
   const spent = ledger[0]?.fund_spent ?? 0;

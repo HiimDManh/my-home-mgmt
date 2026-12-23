@@ -9,7 +9,7 @@ import { NOTIFICATION_TYPES, type NotificationType } from "@/lib/domain/notifica
 type Props = {
   muted: NotificationType[];
   schedule: { morning_digest_at: string; chore_reminder_at: string };
-  quiet: { from: string; to: string } | null;
+  quiet: { from: string; to: string };
 };
 
 export function TypeSettings({ muted: saved, schedule, quiet }: Props) {
@@ -22,6 +22,7 @@ export function TypeSettings({ muted: saved, schedule, quiet }: Props) {
     swap: ["Nhờ làm hộ", "Có người nhờ bạn hoặc trả lời bạn"],
     assignment: ["Phân công thay đổi", "Bạn được giao hoặc được bỏ việc"],
     weekly: ["Lịch tuần mới", "Số việc tuần tới và tổng kết tuần vừa rồi"],
+    household: ["Tin chung của nhà", "Tạm dừng việc nhà, đổi vai trò hoặc quyền, lời nhắn cả nhà"],
     expense: ["Khoản chi và chuyển tiền", "Khoản chi có phần của bạn, xác nhận chuyển tiền"],
   };
   const toggle = (type: NotificationType) =>
@@ -56,7 +57,7 @@ export function TypeSettings({ muted: saved, schedule, quiet }: Props) {
       <FormError message={error} />
       <p className="text-xs text-muted-foreground">
         Loại đã tắt vẫn có trong danh sách Gần đây.
-        {quiet && ` Từ ${quiet.from} đến ${quiet.to} máy không kêu, thông báo dời tới ${quiet.to}.`}
+        {quiet.from !== quiet.to && ` Từ ${quiet.from} đến ${quiet.to} máy không kêu, thông báo dời tới ${quiet.to}.`}
       </p>
     </section>
   );

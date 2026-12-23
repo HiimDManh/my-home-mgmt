@@ -37,9 +37,9 @@ function defaults(chore: Chore | undefined, members: Member[], today: DateString
   };
 }
 
-type Props = { chore?: Chore; members: Member[]; today: DateString; onClose: () => void };
+type Props = { chore?: Chore; members: Member[]; showPoints: boolean; today: DateString; onClose: () => void };
 
-export function ChoreForm({ chore, members, today, onClose }: Props) {
+export function ChoreForm({ chore, members, showPoints, today, onClose }: Props) {
   const [error, setError] = useState<string>();
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -69,9 +69,11 @@ export function ChoreForm({ chore, members, today, onClose }: Props) {
     <form onSubmit={handleSubmit((values) => submit(() => saveChore(chore?.id ?? null, values)))} noValidate className="space-y-4">
       <TextField label="Tên việc" error={errors.title?.message} {...register("title")} />
       <div className="grid grid-cols-2 gap-3">
-        <SelectField label="Công sức" {...register("effort", { valueAsNumber: true })}>
-          <EffortOptions />
-        </SelectField>
+        {showPoints && (
+          <SelectField label="Công sức" {...register("effort", { valueAsNumber: true })}>
+            <EffortOptions />
+          </SelectField>
+        )}
         <SelectField label="Lặp lại" {...register("kind", { onChange: resetHidden })}>
           <option value="daily">Hằng ngày</option>
           <option value="weekly">Theo thứ</option>

@@ -10,16 +10,21 @@ import { dateRange } from "@/lib/domain/availability";
 import { shortDate, WEEKDAYS, weekdayIndex } from "@/lib/domain/dates";
 import { notificationTime } from "@/lib/domain/notifications";
 
-type Props = { plan: DraftPlan; members: PlanningMember[]; availability: Availability[] };
+type Props = { plan: DraftPlan; members: PlanningMember[]; availability: Availability[]; showPoints: boolean };
 
-export function PlanCard({ plan, members, availability }: Props) {
+export function PlanCard({ plan, members, availability, showPoints }: Props) {
   const { run, pending, error } = useAction();
   const [confirming, setConfirming] = useState(false);
   const days = [...new Set(plan.items.map((item) => item.dueDate))];
   const isBusy = (memberId: string, day: string) =>
     availability.some((item) => item.member_id === memberId && item.start_date <= day && day <= item.end_date);
-  const points = (memberId: string) =>
-    (plan.assigned[memberId] ?? 0) + plan.items.reduce((sum, item) => (item.memberId === memberId ? sum + item.effort : sum), 0);
+  const load = (memberId: string) => {
+    const assigned = plan.assigned[memberId] ?? { points: 0, count: 0 };
+    const items = plan.items.filter((item) => item.memberId === memberId);
+    return showPoints
+      ? `${items.reduce((sum, item) => sum + item.effort, assigned.points)} điểm`
+      : `${assigned.count + items.length} việc`;
+  };
   const unassigned = plan.items.filter((item) => item.memberId === null).length;
 
   return (
@@ -35,7 +40,7 @@ export function PlanCard({ plan, members, availability }: Props) {
         {members.map((member) => (
           <div key={member.id} className="flex justify-between gap-2">
             <dt className="min-w-0 truncate">{member.display_name}</dt>
-            <dd className="shrink-0 font-medium tabular-nums">{points(member.id)} điểm</dd>
+            <dd className="shrink-0 font-medium tabular-nums">{load(member.id)}</dd>
           </div>
         ))}
       </dl>
@@ -48,7 +53,7 @@ export function PlanCard({ plan, members, availability }: Props) {
             {plan.items.filter((item) => item.dueDate === day).map((item) => (
               <li key={item.id} className="flex items-center gap-3 py-2 text-sm">
                 <p className="min-w-0 flex-1 break-words">
-                  {item.title} <span className="text-muted-foreground">· {item.effort} điểm</span>
+                  {item.title}{showPoints && <span className="text-muted-foreground"> · {item.effort} điểm</span>}
                   <span className="block text-xs text-muted-foreground">{item.reason}</span>
                 </p>
                 <select

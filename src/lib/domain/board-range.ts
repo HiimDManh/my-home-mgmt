@@ -11,3 +11,6 @@ export const weekRange = (date: DateString): Range => {
   const from = startOfWeek(date);
   return { from, to: addDays(from, 6) };
 };
+
+/** Màn Việc của tôi: như màn Hôm nay, thêm tới hết tuần. */
+export const myTasksRange = (today: DateString): Range => ({ from: todayRange(today).from, to: weekRange(today).to });

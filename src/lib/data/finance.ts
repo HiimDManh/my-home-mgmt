@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { z } from "zod";
-import { can, requireMember } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
+import { getConfig, getMyPermissions } from "@/lib/data/config";
 import type { Transfer } from "@/lib/domain/ledger";
 import { splitRuleSchema } from "@/lib/schemas/expense";
 import { createClient } from "@/lib/supabase/server";
@@ -15,29 +16,26 @@ function parse<T extends z.ZodType>(schema: T, { data, error }: Result): z.outpu
 const memberSchema = z.object({ id: z.uuid(), display_name: z.string(), active: z.boolean() });
 export type FinanceMember = z.infer<typeof memberSchema>;
 
-const rulesSchema = z.object({
-  categories: z.array(z.string()).min(1).catch(["Khác"]),
-  default_split: z.enum(["equal", "ratio", "exact"]).catch("equal"),
-  fund_monthly_vnd: z.number().int().min(0).catch(0),
-});
-
 /** Những gì mọi màn chi tiêu đều cần: thành viên, quyền, quy tắc của nhà. */
 export const getFinanceContext = cache(async () => {
   const me = await requireMember();
   const supabase = await createClient();
-  const [members, config, expenses, fund, bills] = await Promise.all([
+  const [members, config, permissions] = await Promise.all([
     supabase.from("members").select("id, display_name, active").order("created_at"),
-    supabase.from("household_config").select("value").eq("key", "expense_rules").maybeSingle(),
-    can("expenses.manage"),
-    can("fund.manage"),
-    can("bills.manage"),
+    getConfig(),
+    getMyPermissions(),
   ]);
-  if (config.error) throw new Error(config.error.message);
+  const features = config.features.value;
   return {
     meId: me.id,
     members: parse(z.array(memberSchema), members),
-    rules: rulesSchema.parse(config.data?.value ?? {}),
-    can: { expenses, fund, bills },
+    rules: config.expense_rules.value,
+    features: { fund: features.fund, shopping: features.shopping },
+    can: {
+      expenses: permissions.has("expenses.manage"),
+      fund: features.fund && permissions.has("fund.manage"), // tắt quỹ thì không ghi thêm được từ quỹ
+      bills: permissions.has("bills.manage"),
+    },
   };
 });
 export type FinanceContext = Awaited<ReturnType<typeof getFinanceContext>>;

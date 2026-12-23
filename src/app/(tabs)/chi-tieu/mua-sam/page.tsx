@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { BackLink } from "@/components/back-link";
 import { PageTitle } from "@/components/centered-page";
 import { ShoppingList } from "@/components/finance/shopping-list";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Mua sắm" };
 
 export default async function ShoppingPage() {
   const context = await getFinanceContext();
+  if (!context.features.shopping) redirect("/chi-tieu");
   const today = todayInVietnam();
   const { open, bought } = await getShopping(today);
   return (

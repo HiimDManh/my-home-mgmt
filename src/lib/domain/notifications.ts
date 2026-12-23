@@ -2,7 +2,7 @@ import { formatInTimeZone } from "date-fns-tz";
 import { shortDate, TIME_ZONE, todayInVietnam } from "./dates";
 
 /** Các loại bật/tắt được; khớp với check trong bảng notification_settings. */
-export const NOTIFICATION_TYPES = ["digest", "chore_reminder", "bill", "swap", "assignment", "expense", "weekly"] as const;
+export const NOTIFICATION_TYPES = ["digest", "chore_reminder", "bill", "swap", "assignment", "expense", "weekly", "household"] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 export type Device = {

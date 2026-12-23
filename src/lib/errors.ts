@@ -23,6 +23,9 @@ const MESSAGES: Record<string, string> = {
   PLAN_CLOSED: "Bản nháp này đã được chốt hoặc đã bỏ. Tải lại trang để xem lịch mới.",
   ALREADY_BOUGHT: "Có món vừa được người khác mua hoặc xoá. Tải lại trang rồi chọn lại.",
   TOO_SOON: "Vừa gửi rồi, đợi một phút rồi thử lại.",
+  CONFIG_INVALID: "Giá trị này chưa hợp lệ.",
+  CHANGED_SINCE: "Mục này đã được đổi tiếp sau đó nên không hoàn tác được nữa.",
+  MESSAGE_INVALID: "Lời nhắn dài từ 1 đến 200 ký tự.",
   LAST_ADMIN: "Nhà phải luôn có ít nhất một Admin.",
 };
 

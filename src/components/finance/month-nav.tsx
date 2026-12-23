@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { addMonths, monthLabel, type MonthString } from "@/lib/domain/dates";
 
 /** Chuyển tháng bằng link để giữ được nút Quay lại và chia sẻ được địa chỉ. */
-export function MonthNav({ path, month, current }: { path: "/chi-tieu" | "/chi-tieu/bao-cao"; month: MonthString; current: MonthString }) {
+export function MonthNav({ path, month, current }: { path: "/chi-tieu" | "/chi-tieu/bao-cao" | "/chi-tieu/cua-toi"; month: MonthString; current: MonthString }) {
   const className = buttonVariants({ variant: "outline", size: "icon", className: "size-11" });
   return (
     <nav aria-label="Chọn tháng" className="flex items-center justify-between gap-2">

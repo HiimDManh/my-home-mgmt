@@ -31,7 +31,7 @@ export function AddTaskDialog() {
 }
 
 function AddTaskForm({ onSaved }: { onSaved: () => void }) {
-  const { board, meId, canManage, today, run, pending, error } = useBoard();
+  const { board, meId, canManage, showPoints, today, run, pending, error } = useBoard();
   const { register, handleSubmit, formState } = useForm({
     resolver: zodResolver(oneOffSchema),
     defaultValues: { title: "", effort: 2, dueDate: today, assigneeId: meId },
@@ -46,9 +46,11 @@ function AddTaskForm({ onSaved }: { onSaved: () => void }) {
       <TextField label="Tên việc" error={formState.errors.title?.message} {...register("title")} />
       <div className="grid grid-cols-2 gap-3">
         <TextField label="Hạn chót" type="date" min={today} error={formState.errors.dueDate?.message} {...register("dueDate")} />
-        <SelectField label="Công sức" {...register("effort", { valueAsNumber: true })}>
-          <EffortOptions />
-        </SelectField>
+        {showPoints && (
+          <SelectField label="Công sức" {...register("effort", { valueAsNumber: true })}>
+            <EffortOptions />
+          </SelectField>
+        )}
       </div>
       <SelectField label="Người làm" {...register("assigneeId", { setValueAs: (value) => value || null })}>
         {members.map((member) => (

@@ -2,8 +2,8 @@
 
 Cập nhật: 2026-12-23
 
-**Hiện tại:** Giai đoạn 4 đã code xong trên nhánh `giai-doan-4`; migration 9, function `push` và `assign` đã lên cloud.
-**Tiếp theo:** Daniel thử thật và review (lần chạy tự động đầu tiên: 20:00 Chủ nhật 27/12/2026), rồi giai đoạn 4b khi được giao.
+**Hiện tại:** Giai đoạn 4b đã code xong trên nhánh `giai-doan-4b`; migration 10 đã lên cloud.
+**Tiếp theo:** Daniel thử thật và review, rồi "Kiểm tra cuối" khi được giao.
 
 | Giai đoạn | Trạng thái |
 | --- | --- |
@@ -12,7 +12,7 @@ Cập nhật: 2026-12-23
 | 2. Chi tiêu | Code xong, DB đã lên cloud; chưa thử với Supabase thật |
 | 3. Thông báo & PWA | Code xong, đã lên cloud; chưa thử trên điện thoại thật |
 | 4. Gợi ý thông minh | Code xong, đã lên cloud; chưa thử với dữ liệu thật |
-| 4b. Phân quyền chi tiết & quản trị | Nền DB có sẵn, chưa có giao diện |
+| 4b. Phân quyền chi tiết & quản trị | Code xong, đã lên cloud; chưa thử với dữ liệu thật |
 | Kiểm tra cuối | Chưa làm |
 
 ## Chưa kiểm tra
@@ -23,10 +23,7 @@ Cập nhật: 2026-12-23
 - Google OAuth, gửi email thật, deploy Vercel
 
 ## Cần nhớ cho giai đoạn sau
-- GĐ 4b: `features.shopping` chưa ẩn màn mua sắm; `schedule_pauses` đã được thuật toán bỏ qua nhưng chưa có giao diện;
-  giao diện sửa giờ yên lặng, giờ nhắc, số ngày nhắc hoá đơn (đổi trong `household_config` là có hiệu lực ngay);
-  `audit_logs` chưa có trigger ghi; sinh lịch chưa xét `schedule_pauses`; chưa có giao diện bỏ qua một ngày,
-  `features.swap_approval`, bật/tắt quỹ, mức góp quỹ, danh mục chi (mặc định trong `household_config.expense_rules`)
+- Ảnh xác nhận để lại sau; cột `chore_instances.locked` chưa dùng
 - Kiểm tra cuối: chưa có Playwright trong repo
 
 ## Câu hỏi đang mở

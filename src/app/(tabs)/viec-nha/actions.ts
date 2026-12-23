@@ -37,6 +37,12 @@ export async function respondSwap(swapId: string, response: "accepted" | "declin
   return args.success ? rpc("respond_swap", args.data) : INVALID;
 }
 
+/** Duyệt hoặc từ chối lời nhờ đã được nhận, khi nhà bật duyệt đổi việc. */
+export async function decideSwap(swapId: string, approve: boolean): Promise<ActionResult> {
+  const args = z.object({ swap_id: id, approve: z.boolean() }).safeParse({ swap_id: swapId, approve });
+  return args.success ? rpc("decide_swap", args.data) : INVALID;
+}
+
 export async function requestSwap(taskId: string, toMember: string): Promise<ActionResult> {
   const args = z.object({ instance_id: id, to_member: id }).safeParse({ instance_id: taskId, to_member: toMember });
   if (!args.success) return INVALID;
@@ -53,12 +59,21 @@ export async function requestSwap(taskId: string, toMember: string): Promise<Act
 /** RLS chỉ cho người có schedule.manage cập nhật trực tiếp; không có quyền thì không dòng nào đổi. */
 export async function assignTask(taskId: string, memberId: string | null): Promise<ActionResult> {
   const args = z.object({ taskId: id, memberId: id.nullable() }).safeParse({ taskId, memberId });
-  if (!args.success) return INVALID;
+  return args.success ? updateOpenTask(args.data.taskId, { assignee_id: args.data.memberId, reason: null }) : INVALID;
+}
+
+/** Bỏ một lần của việc lặp lại; khôi phục bằng Hoàn tác trong Nhật ký. */
+export async function skipTask(taskId: string): Promise<ActionResult> {
+  const parsed = id.safeParse(taskId);
+  return parsed.success ? updateOpenTask(parsed.data, { status: "skipped" }) : INVALID;
+}
+
+async function updateOpenTask(taskId: string, change: Record<string, unknown>): Promise<ActionResult> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("chore_instances")
-    .update({ assignee_id: args.data.memberId, reason: null })
-    .eq("id", args.data.taskId)
+    .update(change)
+    .eq("id", taskId)
     .in("status", ["pending", "overdue"])
     .select("id");
   if (error) return fail(error);

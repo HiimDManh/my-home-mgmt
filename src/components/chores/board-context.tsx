@@ -2,8 +2,8 @@
 
 import { createContext, use, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { setDone } from "@/app/(tabs)/viec-nha/actions";
-import { fetchBoard, type Board } from "@/lib/data/board";
+import { assignTask, setDone } from "@/app/(tabs)/viec-nha/actions";
+import { fetchBoard, type Board, type Task } from "@/lib/data/board";
 import type { Range } from "@/lib/domain/board-range";
 import { todayInVietnam, type DateString } from "@/lib/domain/dates";
 import type { ActionResult } from "@/lib/errors";
@@ -20,8 +20,13 @@ type BoardContext = {
   /** Chạy một Server Action rồi tải lại; trả về true nếu thành công. */
   run: (action: () => Promise<ActionResult>) => Promise<boolean>;
   toggleDone: (taskId: string, done: boolean) => void;
+  /** Đổi người làm, hiện kết quả ngay trước khi server trả lời. */
+  moveTask: (taskId: string, memberId: string | null) => void;
   openTask: (taskId: string) => void;
   nameOf: (memberId: string | null) => string;
+  showPoints: boolean;
+  /** "3 điểm", hoặc chuỗi rỗng khi nhà tắt chấm điểm. */
+  points: (effort: number) => string;
 };
 
 const Context = createContext<BoardContext | null>(null);
@@ -49,13 +54,16 @@ export const useToday = (initial: DateString) =>
 type Props = {
   meId: string;
   canManage: boolean;
+  showPoints: boolean;
   today: DateString;
   range: Range;
   initial: { range: Range; board: Board };
+  /** Chạy sau mỗi lần ghi, cho phần do server hiển thị. */
+  onChanged?: () => void;
   children: ReactNode;
 };
 
-export function BoardProvider({ meId, canManage, today, range, initial, children }: Props) {
+export function BoardProvider({ meId, canManage, showPoints, today, range, initial, onChanged, children }: Props) {
   const client = useQueryClient();
   const [openId, setOpenId] = useState<string>();
   const isInitial = range.from === initial.range.from && range.to === initial.range.to;
@@ -67,18 +75,19 @@ export function BoardProvider({ meId, canManage, today, range, initial, children
     initialData: isInitial ? initial.board : undefined,
   });
 
-  const settle = () => client.invalidateQueries({ queryKey: ["board"] });
+  const settle = () => {
+    onChanged?.();
+    return client.invalidateQueries({ queryKey: ["board"] });
+  };
   const action = useMutation({ mutationFn: unwrap, onSettled: settle });
-  const done = useMutation({
-    mutationFn: (input: { taskId: string; done: boolean }) => unwrap(() => setDone(input.taskId, input.done)),
+  const quick = useMutation({
+    mutationFn: (input: { taskId: string; change: Partial<Task>; action: () => Promise<ActionResult> }) => unwrap(input.action),
     onMutate: async (input) => {
       await client.cancelQueries({ queryKey: ["board"] });
       client.setQueriesData<Board>({ queryKey: ["board"] }, (board) =>
         board && {
           ...board,
-          tasks: board.tasks.map((task) =>
-            task.id === input.taskId ? { ...task, status: input.done ? "done" : "pending" } : task,
-          ),
+          tasks: board.tasks.map((task) => (task.id === input.taskId ? { ...task, ...input.change } : task)),
         },
       );
     },
@@ -91,23 +100,29 @@ export function BoardProvider({ meId, canManage, today, range, initial, children
     canManage,
     today,
     board,
-    error: (action.error ?? done.error)?.message ?? (query.isError ? "Chưa tải được dữ liệu mới." : undefined),
+    error: (action.error ?? quick.error)?.message ?? (query.isError ? "Chưa tải được dữ liệu mới." : undefined),
     pending: action.isPending,
     run: (fn) => {
-      done.reset();
+      quick.reset();
       return action.mutateAsync(fn).then(() => true, () => false);
     },
     toggleDone: (taskId, next) => {
       action.reset();
-      done.mutate({ taskId, done: next });
+      quick.mutate({ taskId, change: { status: next ? "done" : "pending" }, action: () => setDone(taskId, next) });
+    },
+    moveTask: (taskId, memberId) => {
+      action.reset();
+      quick.mutate({ taskId, change: { assignee_id: memberId, reason: null }, action: () => assignTask(taskId, memberId) });
     },
     openTask: (taskId) => {
       action.reset();
-      done.reset();
+      quick.reset();
       setOpenId(taskId);
     },
     nameOf: (memberId) =>
       board?.members.find((member) => member.id === memberId)?.display_name ?? "Chưa có người nhận",
+    showPoints,
+    points: (effort) => (showPoints ? `${effort} điểm` : ""),
   };
   const openTask = board?.tasks.find((task) => task.id === openId);
 

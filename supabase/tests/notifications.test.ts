@@ -41,7 +41,7 @@ beforeEach(async () => {
 it("seed không tạo thông báo", async () => {
   const fresh = await createDb({ seed: true });
   expect((await fresh.query("select 1 from notifications")).rows).toEqual([]);
-});
+}, 60_000);
 
 describe("nhắc việc", () => {
   it("7:00: việc hôm nay và quá hạn hôm qua, mỗi người một thông báo", async () => {

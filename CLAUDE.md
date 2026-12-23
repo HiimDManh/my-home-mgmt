@@ -21,13 +21,15 @@ Cho 4 anh em ở chung căn hộ tại Việt Nam. UI tiếng Việt, tiền VN�
 ## Bản đồ mã nguồn
 - `src/app/(tabs)`: 4 tab `/`, `/viec-nha`, `/chi-tieu`, `/nha`; ngoài tab: `dang-nhap`, `tao-nha`, `moi/[token]`, `auth`
 - `src/lib/auth.ts`: `requireMember()`, `can(key)`; `src/lib/errors.ts`: mã lỗi SQL → tiếng Việt
+- Quản trị: `src/app/(tabs)/nha/quan-tri`, `src/components/admin`; cấu hình nhà đọc bằng `getConfig()`, quyền để ẩn/hiện bằng `getMyPermissions()`
+  (`src/lib/data/config.ts`); câu chữ nhật ký ở `src/lib/domain/audit.ts`
 - `src/lib/domain`: hàm thuần có unit test, không import UI/DB
 - `src/lib/data`: đọc dữ liệu (`board.ts` dùng chung server/trình duyệt); `src/components/chores`, `src/components/finance`: màn việc nhà, chi tiêu
 - `src/lib/schemas`: Zod dùng chung client/server; `src/components/ui`: shadcn (Base UI)
 - Phân công: `src/lib/domain/assignment.ts` (thuật toán), `src/lib/data/planner.ts` (lập bản nháp), `src/components/planning`,
   Edge Function `supabase/functions/assign`
 - Thông báo: `supabase/functions/push` (Edge Function, Deno), `src/lib/pwa.ts`, `public/sw.js`, `src/components/notifications`
-- `supabase/migrations`: schema → quyền → RLS → onboarding → việc nhà → chi tiêu → thông báo → cron → phân công & mua sắm; `supabase/seed.sql`: dữ liệu mẫu
+- `supabase/migrations`: schema → quyền → RLS → onboarding → việc nhà → chi tiêu → thông báo → cron → phân công & mua sắm → quản trị; `supabase/seed.sql`: dữ liệu mẫu
 
 ## Quy tắc
 - Stack bắt buộc: Next.js App Router, TS strict, Tailwind, shadcn/ui, Supabase, TanStack Query, React Hook Form,
@@ -43,6 +45,8 @@ Cho 4 anh em ở chung căn hộ tại Việt Nam. UI tiếng Việt, tiền VN�
 - Hiện tiền bằng `formatVnd()`, nhập tiền bằng `AmountField`, chia tiền bằng `computeSplit()`.
 - Thông báo mới: gọi `private.notify(...)` trong trigger hoặc `private.run_household`; không gửi push từ app. Loại mới thì
   thêm vào check của `notification_settings` và `src/lib/domain/notifications.ts`.
+- Cấu hình mới: thêm vào `src/lib/schemas/config.ts`, `private.config_ok` và nhãn trong `audit.ts`. Bảng mà người quản lý sửa được: thêm trigger
+  `private.audit(cột…)`, `private.audit_permission` và câu mô tả trong `audit.ts`.
 - Ngày là chuỗi `yyyy-MM-dd` theo giờ VN, dùng `src/lib/domain/dates.ts`.
 - Dữ liệu từ Supabase phải parse bằng Zod trước khi dùng.
 - Không commit secret; biến mới thì cập nhật `.env.example`.

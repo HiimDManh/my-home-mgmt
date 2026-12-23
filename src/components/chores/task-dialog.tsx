@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { assignTask, claimTask, deleteOneOff, requestSwap, respondSwap } from "@/app/(tabs)/viec-nha/actions";
+import { assignTask, claimTask, deleteOneOff, requestSwap, respondSwap, skipTask } from "@/app/(tabs)/viec-nha/actions";
 import { SelectField } from "@/components/select-field";
 import { FormError } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import type { ActionResult } from "@/lib/errors";
 import { useBoard } from "./board-context";
 
 export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void }) {
-  const { board, meId, canManage, today, error, pending, run, toggleDone, nameOf } = useBoard();
+  const { board, meId, canManage, today, error, pending, run, toggleDone, nameOf, points } = useBoard();
   const [helper, setHelper] = useState("");
   const [assignee, setAssignee] = useState(task.assignee_id ?? "");
 
@@ -32,7 +32,7 @@ export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void 
         <DialogHeader className="pr-10">
           <DialogTitle className="leading-snug break-words">{task.title}</DialogTitle>
           <DialogDescription>
-            {relativeDay(task.due_date, today)} · {task.effort} điểm · {nameOf(task.assignee_id)}
+            {[relativeDay(task.due_date, today), points(task.effort), nameOf(task.assignee_id)].filter(Boolean).join(" · ")}
           </DialogDescription>
         </DialogHeader>
         {task.reason && <p className="text-sm">{task.reason}</p>}
@@ -72,7 +72,7 @@ export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void 
 
         {swap && (
           <div className="flex items-center justify-between gap-2">
-            <p>Đang chờ {nameOf(swap.to_member)} trả lời.</p>
+            <p>{swap.status === "pending" ? `Đang chờ ${nameOf(swap.to_member)} trả lời.` : `${nameOf(swap.to_member)} đã đồng ý, đang chờ người quản lý lịch duyệt.`}</p>
             {swap.from_member === meId && (
               <Button variant="outline" className="h-11 px-4" disabled={pending} onClick={() => submit(() => respondSwap(swap.id, "cancelled"))}>
                 Thôi nhờ
@@ -98,6 +98,12 @@ export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void 
               Giao
             </Button>
           </div>
+        )}
+
+        {canManage && !done && task.chore_id !== null && (
+          <Button variant="outline" className="h-11" disabled={pending} onClick={() => submit(() => skipTask(task.id))}>
+            Bỏ qua lần này
+          </Button>
         )}
 
         {canDelete && (

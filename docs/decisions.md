@@ -3,8 +3,6 @@
 Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạm, Daniel chưa chốt.
 
 ## Chờ xác nhận
-- **Quản lý không có quyền mặc định**: chỉ làm được mảng Admin cấp. Lý do: ma trận quyền ghi "Quản lý (khi được cấp)".
-  Muốn đổi thì thêm dòng vào `role_permissions`.
 - **Đổi vai trò và cấp quyền lẻ chỉ Admin làm được**, kể cả khi người khác có `members.manage` (quyền này chỉ cho
   mời Thành viên và vô hiệu hoá người không phải Admin). Lý do: chặn tự nâng quyền.
 - **Mỗi tài khoản chỉ thuộc một nhà** đang hoạt động.
@@ -31,6 +29,13 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
 - **Báo vắng sau khi đã chốt lịch:** app hỏi có trả lại việc trùng ngày không; việc trả lại để trống, người quản lý lịch được báo.
 - **Tạo gợi ý bằng tay được** cho phần còn lại của tuần này và tuần tới, chỉ chia việc đang trống.
 - **Tổng kết tuần gộp vào thông báo chốt lịch:** số việc tuần tới, điểm của mình, % cả nhà đã xong; không so sánh từng người.
+
+- **Quản lý không có quyền mặc định:** chỉ làm được mảng Admin cấp. Muốn đổi thì thêm dòng vào `role_permissions`.
+- **Ảnh xác nhận để lại sau:** không hiện nút bật; `features.photo_proof` vẫn nằm trong cấu hình, chưa có tác dụng.
+- **Hoàn tác được từ Nhật ký:** cài đặt, vai trò, quyền, tạm dừng, việc lặp lại, giao việc và chốt phân công. Khoản chi, quỹ, hoá đơn
+  chỉ ghi nhật ký, sửa ở màn Chi tiêu.
+- **Tạm dừng lịch:** việc lặp lại trong những ngày đó bị bỏ qua, kể cả đã có người; bỏ tạm dừng thì có lại đúng người.
+  Việc một lần và hoá đơn vẫn giữ.
 
 ## Kỹ thuật
 - **Phần lẻ dồn cho người trả** ở cả chia đều và theo tỷ lệ; người trả không tham gia hoặc trả từ quỹ thì về người đầu tiên.
@@ -67,3 +72,13 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
 - **Quá hạn 24 giờ** tính từ hết ngày đến hạn; làm muộn hơn vẫn đánh dấu xong được nhưng 0 điểm (`private.earned`).
 - **Tự chốt thì bỏ qua người vừa báo vắng** (việc để trống); người duyệt cố ý chọn người bận thì vẫn giao.
 - **Xoá khoản chi mua sắm thì món vẫn là đã mua,** bấm "Chưa mua" để đưa lại vào danh sách.
+- **Khoá việc cho một người** = "Người phụ trách cố định" của việc lặp lại; không có khoá riêng cho từng ngày (cột `locked` chưa dùng).
+- **Kéo thả chỉ đổi người, không đổi ngày:** ngày do lịch lặp quyết định. Bàn phím và trình đọc màn hình dùng "Giao cho" khi mở việc.
+- **Cấu hình kiểm tra hai lớp:** Zod (`src/lib/schemas/config.ts`) và `private.config_ok` trong DB, vì cron đọc thẳng. Lưu kèm `version`,
+  người khác vừa đổi thì từ chối thay vì ghi đè.
+- **Nhật ký ghi bằng trigger** `private.audit`, chỉ khi có người thao tác (cron không ghi, trừ tự chốt phân công), giữ 1 năm. Ai xem được:
+  người làm, người bị ảnh hưởng, người quản lý mảng đó, người có `audit.view`. Đã bị đổi tiếp thì không hoàn tác được.
+- **Đổi việc cần duyệt** thêm trạng thái `awaiting`: người nhận đồng ý rồi, việc vẫn của người cũ tới khi được duyệt.
+- **Tắt chấm điểm** thì mỗi việc tính 1, ẩn chữ "điểm". **Tắt quỹ, mua sắm** chỉ ẩn màn và nút, dữ liệu vẫn giữ.
+- **Push khi quản trị:** vai trò, quyền, giao hoặc bỏ việc, tạm dừng, nhắn cả nhà. Đổi cài đặt thì chỉ có trong nhật ký.
+- **Rời nhà:** việc sắp tới để trống, lời nhờ đang mở bị huỷ; lịch sử và nợ giữ nguyên. Không ai tự cho mình rời nhà.

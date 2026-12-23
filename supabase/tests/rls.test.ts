@@ -121,7 +121,7 @@ describe("phân quyền theo vai trò", () => {
 
   it("đổi cấu hình tự tăng version và ghi người sửa", async () => {
     const { rows } = await daniel(
-      "update household_config set value = '{}' where key = 'quiet_hours' returning version, updated_by");
+      `update household_config set value = '{"from":"22:00","to":"07:00"}' where key = 'quiet_hours' returning version, updated_by`);
     expect(rows).toEqual([{ version: 2, updated_by: mDaniel }]);
   });
 });

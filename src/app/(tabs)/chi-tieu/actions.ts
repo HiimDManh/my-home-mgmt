@@ -211,6 +211,6 @@ export async function saveBankInfo(input: unknown): Promise<ActionResult> {
     bank_account_name: parsed.data.accountName || null,
   });
   if (error) return fail(error);
-  revalidatePath("/nha");
+  revalidatePath("/nha/ho-so");
   return DONE;
 }

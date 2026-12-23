@@ -40,6 +40,6 @@ export async function createInvite(role: unknown): Promise<ActionResult<string>>
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_invite", { invite_role: parsed.data });
   if (error) return fail(error);
-  revalidatePath("/nha");
+  revalidatePath("/nha", "layout");
   return { ok: true, data: `${env.siteUrl}/moi/${data}` };
 }

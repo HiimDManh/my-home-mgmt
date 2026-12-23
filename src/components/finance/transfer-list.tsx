@@ -88,7 +88,7 @@ function PayDialog({ transfer, qr, name, onClose }: { transfer: Transfer; qr: Pa
         <DialogDescription>
           {qr
             ? `${qr.bank}${qr.accountName ? ` · ${qr.accountName}` : ""}. Quét mã bằng app ngân hàng, số tiền đã điền sẵn.`
-            : `${name} chưa khai tài khoản ngân hàng. Nhờ ${name} thêm ở tab Nhà, hoặc trả tiền mặt.`}
+            : `${name} chưa khai tài khoản ngân hàng. Nhờ ${name} thêm ở tab Nhà, mục Hồ sơ, hoặc trả tiền mặt.`}
         </DialogDescription>
       </DialogHeader>
       {qr && (

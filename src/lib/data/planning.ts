@@ -34,8 +34,8 @@ const planSchema = z.object({
 });
 export type DraftPlan = Omit<z.infer<typeof planSchema>, "assignment_items"> & {
   items: { id: string; memberId: string | null; reason: string; title: string; effort: number; dueDate: DateString }[];
-  /** Điểm của việc đã có người trong khoảng ngày này. */
-  assigned: Record<string, number>;
+  /** Điểm và số việc đã có người trong khoảng ngày này. */
+  assigned: Record<string, { points: number; count: number }>;
 };
 
 export async function getDraftPlans(): Promise<{ plans: DraftPlan[]; members: PlanningMember[]; availability: Availability[] }> {
@@ -74,7 +74,10 @@ export async function getDraftPlans(): Promise<{ plans: DraftPlan[]; members: Pl
       ...plan,
       assigned: taken
         .filter((task) => task.due_date >= plan.start_date && task.due_date <= plan.end_date)
-        .reduce<Record<string, number>>((sum, task) => ({ ...sum, [task.assignee_id!]: (sum[task.assignee_id!] ?? 0) + task.effort }), {}),
+        .reduce<DraftPlan["assigned"]>((sum, task) => {
+          const { points, count } = sum[task.assignee_id!] ?? { points: 0, count: 0 };
+          return { ...sum, [task.assignee_id!]: { points: points + task.effort, count: count + 1 } };
+        }, {}),
       items: assignment_items
         // Có người tự nhận trong lúc chờ duyệt thì không còn trong bản nháp.
         .filter((item) => item.chore_instances.assignee_id === null && item.chore_instances.status === "pending")

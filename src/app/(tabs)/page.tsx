@@ -3,8 +3,9 @@ import { PageTitle } from "@/components/centered-page";
 import { AddExpenseButton } from "@/components/finance/expense-dialog";
 import { BellLink } from "@/components/notifications/bell-link";
 import { IosHint } from "@/components/notifications/ios-hint";
-import { can, requireMember } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 import { fetchBoard } from "@/lib/data/board";
+import { getConfig, getMyPermissions } from "@/lib/data/config";
 import { getFinanceContext } from "@/lib/data/finance";
 import { hasUnreadNotifications } from "@/lib/data/notifications";
 import { ensureSchedule } from "@/lib/data/schedule";
@@ -15,8 +16,8 @@ import { createClient } from "@/lib/supabase/server";
 export default async function TodayPage() {
   const me = await requireMember();
   const today = todayInVietnam();
-  const [canManage, finance, unread] = await Promise.all([
-    can("schedule.manage"), getFinanceContext(), hasUnreadNotifications(), ensureSchedule(today),
+  const [permissions, config, finance, unread] = await Promise.all([
+    getMyPermissions(), getConfig(), getFinanceContext(), hasUnreadNotifications(), ensureSchedule(today),
   ]);
   const { from, to } = todayRange(today);
   const board = await fetchBoard(await createClient(), from, to);
@@ -30,7 +31,7 @@ export default async function TodayPage() {
         </div>
       </div>
       <IosHint />
-      <TodayView meId={me.id} canManage={canManage} today={today} board={board} />
+      <TodayView meId={me.id} canManage={permissions.has("schedule.manage")} showPoints={config.features.value.effort_points} today={today} board={board} />
     </>
   );
 }

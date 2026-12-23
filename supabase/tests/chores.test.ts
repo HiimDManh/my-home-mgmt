@@ -102,7 +102,7 @@ describe("nhờ làm hộ", () => {
   it("không nhờ được việc của người khác, không nhờ hai người cùng lúc", async () => {
     await expect(ask(nam, mNam, mDaniel)).rejects.toThrow(/row-level security/);
     await ask(huy, mHuy, mNam);
-    await expect(ask(huy, mHuy, mDaniel)).rejects.toThrow(/swap_requests_one_pending/);
+    await expect(ask(huy, mHuy, mDaniel)).rejects.toThrow(/swap_requests_one_open/);
   });
 
   it("làm xong hoặc bị gán lại thì lời nhờ tự huỷ", async () => {

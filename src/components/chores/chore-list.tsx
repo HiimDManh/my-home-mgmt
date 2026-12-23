@@ -8,9 +8,9 @@ import type { DateString } from "@/lib/domain/dates";
 import { describeRecurrence } from "@/lib/domain/recurrence";
 import { ChoreForm, type Chore, type Member } from "./chore-form";
 
-type Props = { chores: Chore[]; members: Member[]; canManage: boolean; today: DateString };
+type Props = { chores: Chore[]; members: Member[]; canManage: boolean; showPoints: boolean; today: DateString };
 
-export function ChoreList({ chores, members, canManage, today }: Props) {
+export function ChoreList({ chores, members, canManage, showPoints, today }: Props) {
   const [editing, setEditing] = useState<Chore | "new">();
   const nameOf = (id: string | null) => members.find((member) => member.id === id)?.display_name;
 
@@ -23,7 +23,7 @@ export function ChoreList({ chores, members, canManage, today }: Props) {
           {nameOf(chore.fixed_assignee_id) && ` · ${nameOf(chore.fixed_assignee_id)} phụ trách`}
         </span>
       </span>
-      <span className="shrink-0 text-sm text-muted-foreground">{chore.effort} điểm</span>
+      {showPoints && <span className="shrink-0 text-sm text-muted-foreground">{chore.effort} điểm</span>}
     </>
   );
   const rowClass = "flex min-h-14 w-full items-center justify-between gap-4 px-4 py-2 text-left";
@@ -61,6 +61,7 @@ export function ChoreList({ chores, members, canManage, today }: Props) {
             <ChoreForm
               chore={editing === "new" ? undefined : editing}
               members={members}
+              showPoints={showPoints}
               today={today}
               onClose={() => setEditing(undefined)}
             />
