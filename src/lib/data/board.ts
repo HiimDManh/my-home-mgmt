@@ -11,6 +11,7 @@ const taskSchema = z.object({
   assignee_id: z.uuid().nullable(),
   status: z.enum(["pending", "done", "skipped", "overdue"]),
   created_by: z.uuid().nullable(),
+  reason: z.string().nullable(),
 });
 const memberSchema = z.object({ id: z.uuid(), display_name: z.string(), active: z.boolean() });
 const swapSchema = z.object({
@@ -37,7 +38,7 @@ export async function fetchBoard(supabase: SupabaseClient, from: DateString, to:
     supabase.from("members").select("id, display_name, active").order("created_at"),
     supabase
       .from("chore_instances")
-      .select("id, chore_id, title, effort, due_date, assignee_id, status, created_by")
+      .select("id, chore_id, title, effort, due_date, assignee_id, status, created_by, reason")
       .gte("due_date", from)
       .lte("due_date", to)
       .neq("status", "skipped")

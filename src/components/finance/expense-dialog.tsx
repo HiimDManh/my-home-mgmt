@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { useAction } from "@/components/use-action";
 import type { Expense, FinanceContext } from "@/lib/data/finance";
 import type { DateString } from "@/lib/domain/dates";
+import type { ActionResult } from "@/lib/errors";
 import { formatNumber, formatVnd, parseAmount } from "@/lib/domain/money";
 import { computeSplit } from "@/lib/domain/split";
 import { expenseSchema, type ExpenseInput } from "@/lib/schemas/expense";
@@ -43,12 +44,12 @@ export function ExpenseDialogContent({ title, children }: { title: string; child
   );
 }
 
-function defaults({ meId, members, rules }: FinanceContext, today: DateString, expense?: Expense): ExpenseInput {
+function defaults({ meId, members, rules }: FinanceContext, today: DateString, expense?: Expense, note = ""): ExpenseInput {
   const splitOf = (id: string) => expense?.expense_splits.find((split) => split.member_id === id);
   return {
     amount: expense?.amount_vnd ?? 0,
     category: expense?.category ?? rules.categories[0],
-    note: expense?.note ?? "",
+    note: expense?.note ?? note,
     payerId: expense ? expense.payer_id : meId,
     spentAt: expense?.spent_at ?? today,
     splitType: expense?.split_type ?? rules.default_split,
@@ -63,14 +64,23 @@ function defaults({ meId, members, rules }: FinanceContext, today: DateString, e
   };
 }
 
-type FormProps = { context: FinanceContext; today: DateString; expense?: Expense; onDone: () => void };
+type FormProps = {
+  context: FinanceContext;
+  today: DateString;
+  expense?: Expense;
+  /** Ghi chú điền sẵn cho khoản mới. */
+  note?: string;
+  /** Mặc định là tạo hoặc sửa khoản chi. */
+  save?: (values: ExpenseInput) => Promise<ActionResult>;
+  onDone: () => void;
+};
 
-export function ExpenseForm({ context, today, expense, onDone }: FormProps) {
+export function ExpenseForm({ context, today, expense, note, onDone, save = (values) => saveExpense(expense?.id ?? null, values) }: FormProps) {
   const { meId, members, rules, can } = context;
   const { run, pending, error } = useAction();
   const { register, control, handleSubmit, setValue, formState } = useForm({
     resolver: zodResolver(expenseSchema),
-    defaultValues: defaults(context, today, expense),
+    defaultValues: defaults(context, today, expense, note),
   });
   const { errors, isSubmitted } = formState;
   const [amount, payerId, splitType, parts] = useWatch({ control, name: ["amount", "payerId", "splitType", "parts"] });
@@ -85,7 +95,7 @@ export function ExpenseForm({ context, today, expense, onDone }: FormProps) {
   const categories = [...new Set([...rules.categories, ...(expense ? [expense.category] : [])])];
 
   return (
-    <form onSubmit={handleSubmit((values) => run(() => saveExpense(expense?.id ?? null, values), onDone))} noValidate className="space-y-4">
+    <form onSubmit={handleSubmit((values) => run(() => save(values), onDone))} noValidate className="space-y-4">
       <Controller
         control={control}
         name="amount"

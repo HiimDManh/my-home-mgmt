@@ -21,6 +21,7 @@ export function TypeSettings({ muted: saved, schedule, quiet }: Props) {
     bill: ["Hoá đơn", "Sắp đến hạn hoặc quá hạn"],
     swap: ["Nhờ làm hộ", "Có người nhờ bạn hoặc trả lời bạn"],
     assignment: ["Phân công thay đổi", "Bạn được giao hoặc được bỏ việc"],
+    weekly: ["Lịch tuần mới", "Số việc tuần tới và tổng kết tuần vừa rồi"],
     expense: ["Khoản chi và chuyển tiền", "Khoản chi có phần của bạn, xác nhận chuyển tiền"],
   };
   const toggle = (type: NotificationType) =>

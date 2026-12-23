@@ -6,7 +6,7 @@ import { FormError } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
 import type { Board } from "@/lib/data/board";
 import { todayRange } from "@/lib/domain/board-range";
-import { relativeDay, type DateString } from "@/lib/domain/dates";
+import { diffDays, relativeDay, type DateString } from "@/lib/domain/dates";
 import { AddTaskDialog } from "./add-task-dialog";
 import { BoardProvider, useBoard, useToday } from "./board-context";
 import { TaskItem } from "./task-item";
@@ -63,7 +63,7 @@ function TodayContent() {
       {overdue.length > 0 && (
         <Section title="Quá hạn">
           {overdue.map((task) => (
-            <li key={task.id}><TaskItem task={task} note={relativeDay(task.due_date, today)} /></li>
+            <li key={task.id}><TaskItem task={task} note={`${relativeDay(task.due_date, today)}${diffDays(task.due_date, today) > 1 ? " · quá 24 giờ, không tính điểm" : ""}`} /></li>
           ))}
         </Section>
       )}

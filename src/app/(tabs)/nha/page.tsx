@@ -37,6 +37,16 @@ export default async function HomePage() {
         </span>
         <span aria-hidden>→</span>
       </Link>
+      <Link
+        href="/nha/lich-rieng"
+        className="flex min-h-14 items-center justify-between gap-4 rounded-lg border px-4 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <span>
+          Lịch vắng và sở thích
+          <span className="block text-xs text-muted-foreground">Báo ngày vắng nhà, chọn việc thích làm</span>
+        </span>
+        <span aria-hidden>→</span>
+      </Link>
       <section aria-labelledby="members" className="space-y-2">
         <h2 id="members" className="font-medium">Thành viên</h2>
         <ul className="divide-y rounded-lg border">

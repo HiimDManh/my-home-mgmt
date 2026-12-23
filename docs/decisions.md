@@ -11,7 +11,7 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
 - **Link mời dùng một lần, hạn 7 ngày**: mời 3 người thì tạo 3 link.
 
 ## Đã chốt (Daniel, 2026-12-23)
-- **Trước giai đoạn 4, lần việc sinh ra để trống**; việc có người cố định thì giao sẵn. Thành viên tự nhận việc trống.
+- **Lần việc sinh ra để trống tới khi chốt phân công**; việc có người cố định thì giao sẵn. Thành viên tự nhận việc trống.
 - **Nhờ làm hộ là chuyển một chiều:** việc và điểm sang người nhận. Không có đổi việc hai chiều.
 - **Chỉ người được giao và người có `schedule.manage` đánh dấu xong được.** Quản lý bấm hộ thì điểm tính cho người được giao.
 - **Ai cũng tạo được việc một lần** cho mình hoặc để trống; giao cho người khác cần `schedule.manage`.
@@ -26,6 +26,11 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
 - **Việc quá hạn nhắc một lần,** trong tóm tắt sáng hôm sau, chỉ người phụ trách.
 - **Hoá đơn:** nhắc người phụ trách trước 3 ngày và 1 ngày; quá hạn thì nhắc cả nhà mỗi ngày một lần tới khi đóng.
 - **Thông báo phát sinh trong giờ yên lặng (23:00–6:30) dời tới 6:30.**
+
+- **Bản nháp phân công chỉ người có `schedule.manage` xem;** chốt rồi thì ai cũng xem được lý do từng việc.
+- **Báo vắng sau khi đã chốt lịch:** app hỏi có trả lại việc trùng ngày không; việc trả lại để trống, người quản lý lịch được báo.
+- **Tạo gợi ý bằng tay được** cho phần còn lại của tuần này và tuần tới, chỉ chia việc đang trống.
+- **Tổng kết tuần gộp vào thông báo chốt lịch:** số việc tuần tới, điểm của mình, % cả nhà đã xong; không so sánh từng người.
 
 ## Kỹ thuật
 - **Phần lẻ dồn cho người trả** ở cả chia đều và theo tỷ lệ; người trả không tham gia hoặc trả từ quỹ thì về người đầu tiên.
@@ -55,3 +60,10 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
 - **Khoá:** khoá riêng VAPID chỉ nằm trong Edge Function secrets; URL, khoá gọi function và khoá công khai nằm trong Vault. App lấy
   khoá công khai qua RPC nên không thêm biến môi trường.
 - **Service worker không cache dữ liệu**, chỉ có trang báo mất mạng: số tiền và việc cũ dễ gây hiểu nhầm.
+- **Phân công chạy bằng TypeScript cả ở app lẫn cron:** database chỉ cấp dữ liệu, giữ bản nháp và chốt. Tới giờ chạy, `private.run_assignment`
+  gọi function `assign`; lỗi thì thử lại mỗi 5 phút trong 6 giờ.
+- **Chỉ chia việc đang trống;** việc đã tự nhận hoặc có người cố định được giữ và tính vào điểm của họ. Mọi loại lịch bận đều là không giao việc.
+- **Tuần vắng trọn, hoặc chưa vào nhà, tính bằng điểm trung bình** của người có mặt, để quay lại không bị dồn việc.
+- **Quá hạn 24 giờ** tính từ hết ngày đến hạn; làm muộn hơn vẫn đánh dấu xong được nhưng 0 điểm (`private.earned`).
+- **Tự chốt thì bỏ qua người vừa báo vắng** (việc để trống); người duyệt cố ý chọn người bận thì vẫn giao.
+- **Xoá khoản chi mua sắm thì món vẫn là đã mua,** bấm "Chưa mua" để đưa lại vào danh sách.

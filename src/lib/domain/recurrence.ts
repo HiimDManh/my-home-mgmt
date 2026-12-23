@@ -1,5 +1,5 @@
 import { RRule } from "rrule";
-import { addDays, fromUtc, shortDate, toUtc, WEEKDAYS_SHORT, type DateString } from "./dates";
+import { addDays, fromUtc, shortDate, toUtc, WEEKDAYS_SHORT, type DateString } from "./dates.ts";
 
 /** Số ngày sinh sẵn, tính cả hôm nay. Khớp với ensure_chore_instances() trong DB. */
 export const HORIZON_DAYS = 14;

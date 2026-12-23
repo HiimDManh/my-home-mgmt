@@ -35,6 +35,7 @@ export function TaskDialog({ task, onClose }: { task: Task; onClose: () => void 
             {relativeDay(task.due_date, today)} · {task.effort} điểm · {nameOf(task.assignee_id)}
           </DialogDescription>
         </DialogHeader>
+        {task.reason && <p className="text-sm">{task.reason}</p>}
 
         {task.assignee_id === null ? (
           <Button className="h-11" disabled={pending} onClick={() => submit(() => claimTask(task.id))}>

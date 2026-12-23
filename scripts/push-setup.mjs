@@ -39,7 +39,7 @@ try {
     ('${secret}', 'push_secret'),
     ('${publicKey}', 'vapid_public_key')) as s (value, name);\n`, { mode: 0o600 });
   supabase(["secrets", "set", "--env-file", envFile]);
-  supabase(["functions", "deploy", "push", "--use-api"]);
+  supabase(["functions", "deploy", "push", "assign", "--use-api"]);
   // Ghi Vault sau cùng: có push_url thì cron mới bắt đầu gọi function.
   supabase(["db", "query", "--remote", "--file", sqlFile]);
 } finally {

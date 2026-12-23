@@ -24,15 +24,18 @@ Cho 4 anh em ở chung căn hộ tại Việt Nam. UI tiếng Việt, tiền VN�
 - `src/lib/domain`: hàm thuần có unit test, không import UI/DB
 - `src/lib/data`: đọc dữ liệu (`board.ts` dùng chung server/trình duyệt); `src/components/chores`, `src/components/finance`: màn việc nhà, chi tiêu
 - `src/lib/schemas`: Zod dùng chung client/server; `src/components/ui`: shadcn (Base UI)
+- Phân công: `src/lib/domain/assignment.ts` (thuật toán), `src/lib/data/planner.ts` (lập bản nháp), `src/components/planning`,
+  Edge Function `supabase/functions/assign`
 - Thông báo: `supabase/functions/push` (Edge Function, Deno), `src/lib/pwa.ts`, `public/sw.js`, `src/components/notifications`
-- `supabase/migrations`: schema → quyền → RLS → onboarding → việc nhà → chi tiêu → thông báo → cron; `supabase/seed.sql`: dữ liệu mẫu
+- `supabase/migrations`: schema → quyền → RLS → onboarding → việc nhà → chi tiêu → thông báo → cron → phân công & mua sắm; `supabase/seed.sql`: dữ liệu mẫu
 
 ## Quy tắc
 - Stack bắt buộc: Next.js App Router, TS strict, Tailwind, shadcn/ui, Supabase, TanStack Query, React Hook Form,
   Zod, date-fns(-tz), rrule, Recharts, dnd-kit, web-push, Vitest, Playwright. Cài thư viện khi giai đoạn cần tới.
 - Mobile-first, vùng chạm từ 44px. Ghi khoản chi hoặc đánh dấu xong việc tối đa 2 chạm từ màn Hôm nay.
 - Tiền là số nguyên VNĐ (`bigint` trong DB), không float; phần lẻ khi chia đều dồn cho người trả.
-- Logic nghiệp vụ viết ở `src/lib/domain` kèm test.
+- Logic nghiệp vụ viết ở `src/lib/domain` kèm test. `assignment.ts`, `recurrence.ts`, `dates.ts`, `planner.ts` chạy cả trong Deno:
+  import tương đối có đuôi `.ts`, không dùng `@/`; sửa thì chạy `npm run push:deploy`.
 - Quyền kiểm tra ở DB: RLS + `has_permission()`. UI ẩn nút chỉ để tiện.
 - Màn cần cập nhật ngay: server tải lần đầu, TanStack Query làm mới, realtime gọi `invalidateQueries` (`query-provider.tsx`);
   ghi qua Server Action. Hàm mà server cần gọi không được đặt trong file `"use client"`.

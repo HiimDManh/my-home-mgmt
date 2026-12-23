@@ -7,7 +7,9 @@ import { bankName, vietQrUrl } from "@/lib/domain/banks";
 import { todayInVietnam } from "@/lib/domain/dates";
 import { computeSplit, partsFromRule, type Share } from "@/lib/domain/split";
 import { fail, type ActionResult } from "@/lib/errors";
-import { bankSchema, billSchema, expenseSchema, fundEntrySchema, payBillSchema, splitRuleSchema } from "@/lib/schemas/expense";
+import {
+  bankSchema, billSchema, expenseSchema, fundEntrySchema, payBillSchema, splitRuleSchema, type ExpenseInput,
+} from "@/lib/schemas/expense";
 import { createClient } from "@/lib/supabase/server";
 
 const DONE = { ok: true, data: undefined } as const;
@@ -29,16 +31,13 @@ const splitArgs = (shares: Share[]) => ({
   weights: shares.map((item) => item.weight),
 });
 
-export async function saveExpense(expenseId: string | null, input: unknown): Promise<ActionResult> {
-  const parsed = expenseSchema.safeParse(input);
-  const parsedId = id.nullable().safeParse(expenseId);
-  if (!parsed.success || !parsedId.success) return INVALID;
-  const value = parsed.data;
+/** Kiểm tra ngày, tính phần chia rồi gọi RPC ghi khoản chi. */
+async function writeExpense(name: string, target: Record<string, unknown>, value: ExpenseInput): Promise<ActionResult> {
   if (value.spentAt > todayInVietnam()) return FUTURE;
   const split = computeSplit({ type: value.splitType, amount: value.amount, payerId: value.payerId, parts: value.parts });
   if (!split.ok) return split;
-  return rpc("save_expense", {
-    expense_id: parsedId.data,
+  return rpc(name, {
+    ...target,
     payer_id: value.payerId,
     amount_vnd: value.amount,
     category: value.category,
@@ -47,6 +46,21 @@ export async function saveExpense(expenseId: string | null, input: unknown): Pro
     split_type: value.splitType,
     ...splitArgs(split.shares),
   });
+}
+
+export async function saveExpense(expenseId: string | null, input: unknown): Promise<ActionResult> {
+  const parsed = expenseSchema.safeParse(input);
+  const parsedId = id.nullable().safeParse(expenseId);
+  if (!parsed.success || !parsedId.success) return INVALID;
+  return writeExpense("save_expense", { expense_id: parsedId.data }, parsed.data);
+}
+
+/** Ghi khoản chi cho các món trong danh sách mua sắm và đánh dấu đã mua, cùng một lần. */
+export async function saveShoppingExpense(itemIds: string[], input: unknown): Promise<ActionResult> {
+  const parsed = expenseSchema.safeParse(input);
+  const parsedIds = z.array(id).min(1).safeParse(itemIds);
+  if (!parsed.success || !parsedIds.success) return INVALID;
+  return writeExpense("save_shopping_expense", { item_ids: parsedIds.data }, parsed.data);
 }
 
 export async function deleteExpense(expenseId: string): Promise<ActionResult> {

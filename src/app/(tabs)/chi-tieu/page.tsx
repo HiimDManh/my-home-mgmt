@@ -6,6 +6,7 @@ import { AddExpenseButton } from "@/components/finance/expense-dialog";
 import { ExpenseList } from "@/components/finance/expense-list";
 import { MonthNav } from "@/components/finance/month-nav";
 import { getBillCycles, getExpenses, getFinanceContext, getLedger } from "@/lib/data/finance";
+import { countOpenShopping } from "@/lib/data/planning";
 import { addDays, monthOf, monthRange, parseMonth, todayInVietnam } from "@/lib/domain/dates";
 import { balances } from "@/lib/domain/ledger";
 import { formatVnd } from "@/lib/domain/money";
@@ -20,10 +21,11 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/chi-tie
   const context = await getFinanceContext();
   const today = todayInVietnam();
   const month = parseMonth(thang, today);
-  const [expenses, ledger, cycles] = await Promise.all([
+  const [expenses, ledger, cycles, toBuy] = await Promise.all([
     getExpenses(monthRange(month)),
     getLedger(),
     getBillCycles({ from: today, to: addDays(today, SOON_DAYS) }),
+    countOpenShopping(),
   ]);
 
   const net = balances(ledger).find((item) => item.memberId === context.meId)?.net ?? 0;
@@ -40,6 +42,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/chi-tie
   const links: { href: Route; title: string; value: string }[] = [
     { href: "/chi-tieu/so-no", title: "Sổ nợ", value: net < 0 ? `Bạn nợ ${formatVnd(-net)}` : net > 0 ? `Bạn được nhận ${formatVnd(net)}` : "Bạn không nợ ai" },
     { href: "/chi-tieu/hoa-don", title: "Hoá đơn", value: dueCount ? `${dueCount} hoá đơn cần đóng` : "Tuần này không có hạn nào" },
+    { href: "/chi-tieu/mua-sam", title: "Mua sắm", value: toBuy ? `${toBuy} món cần mua` : "Chưa cần mua gì" },
     { href: "/chi-tieu/quy", title: "Quỹ chung", value: `Còn ${formatVnd(fund)}` },
     { href: "/chi-tieu/bao-cao", title: "Báo cáo tháng", value: "Theo danh mục và người" },
   ];

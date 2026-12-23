@@ -35,11 +35,11 @@ Làm một lần cho mỗi project Supabase, sau khi đã `npm run db:push`:
 npm run push:setup    # tạo khoá, lưu vào Supabase, deploy Edge Function
 ```
 
-Sau này sửa `supabase/functions/push` thì chạy `npm run push:deploy`. Mỗi người tự bật trong app: **Nhà → Thông báo**.
+Sau này sửa `supabase/functions` hoặc thuật toán phân công thì chạy `npm run push:deploy`. Mỗi người tự bật trong app: **Nhà → Thông báo**.
 iPhone cần iOS 16.4 trở lên và phải thêm app vào màn hình chính trước; trang đó có hướng dẫn. Thông báo chỉ chạy trên
 HTTPS (hoặc `localhost`).
 
-Không thấy thông báo tới: xem log ở Dashboard → Edge Functions → push, và Integrations → Cron.
+Không thấy thông báo tới: xem log ở Dashboard → Edge Functions → push (gửi) và assign (lập bản nháp phân công), và Integrations → Cron.
 
 ## Deploy Vercel
 
