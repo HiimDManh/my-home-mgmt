@@ -16,6 +16,7 @@ Cho 4 anh em ở chung căn hộ tại Việt Nam. UI tiếng Việt, tiền VN�
 - `npx vitest run <đường dẫn>`: chạy một file test
 - `npm run build`: chạy thêm khi đổi route, layout hoặc cách lấy dữ liệu
 - Máy không có Docker: không dùng `supabase start`. SQL/RLS test bằng PGlite trong `supabase/tests`.
+- Supabase CLI 3 mặc định nhắm database trên máy: lệnh cho cloud phải có `--remote`. Chỉ push khi Daniel đồng ý.
 
 ## Bản đồ mã nguồn
 - `src/app/(tabs)`: 4 tab `/`, `/viec-nha`, `/chi-tieu`, `/nha`; ngoài tab: `dang-nhap`, `tao-nha`, `moi/[token]`, `auth`

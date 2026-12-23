@@ -15,7 +15,7 @@ npm run db:push                   # tạo bảng và quyền
 npm run dev
 ```
 
-Muốn có dữ liệu mẫu trên project **chỉ để thử**: `npx supabase db push --include-seed`. Đừng chạy lệnh này trên
+Muốn có dữ liệu mẫu trên project **chỉ để thử**: `npx supabase db push --remote --include-seed`. Đừng chạy lệnh này trên
 database cả nhà đang dùng.
 
 ## Cấu hình đăng nhập trong Supabase Dashboard

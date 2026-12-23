@@ -2,12 +2,12 @@
 
 Cập nhật: 2026-12-23
 
-**Hiện tại:** Giai đoạn 0 đã code xong, chờ Daniel kết nối Supabase thật và review.
+**Hiện tại:** Giai đoạn 0 đã code xong, database đã push lên Supabase cloud; chờ Daniel thử đăng nhập thật.
 **Tiếp theo:** Giai đoạn 1, Việc nhà (`docs/phases.md`), khi được giao.
 
 | Giai đoạn | Trạng thái |
 | --- | --- |
-| 0. Nền tảng | Code xong, chưa thử với Supabase thật, chưa deploy |
+| 0. Nền tảng | Code xong, DB đã lên cloud; chưa thử đăng nhập thật, chưa deploy |
 | 1. Việc nhà | Chưa làm |
 | 2. Chi tiêu | Chưa làm |
 | 3. Thông báo & PWA | Chưa làm |
@@ -20,7 +20,7 @@ Cập nhật: 2026-12-23
 - Chạy bản build bằng trình duyệt với Supabase giả lập: đăng nhập, tạo nhà, mời, nhận lời mời, 4 tab
 
 ## Chưa kiểm tra
-- Google OAuth, gửi email thật, `supabase db push` lên cloud, deploy Vercel
+- Google OAuth, gửi email thật, deploy Vercel
 
 ## Cần nhớ cho giai đoạn sau
 - GĐ 1: cần RPC cho đánh dấu xong, nhận/từ chối đổi việc (member không có quyền UPDATE `chore_instances`);
