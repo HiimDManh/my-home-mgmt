@@ -19,3 +19,7 @@ content_path = "./supabase/templates/login.html"
 [auth.email.template.confirmation]
 subject = "Link đăng nhập Nhà Mình"
 content_path = "./supabase/templates/login.html"
+
+# Cron gọi bằng khoá riêng trong header x-push-secret, không có JWT.
+[functions.push]
+verify_jwt = false

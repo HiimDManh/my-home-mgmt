@@ -27,6 +27,20 @@ database cả nhà đang dùng.
 3. **Email:** dán nội dung `supabase/templates/login.html` vào hai mẫu *Magic Link* và *Confirm signup*. Email mặc định
    của Supabase bị giới hạn số lượng và người nhận; muốn cả nhà dùng link email thì cấu hình SMTP riêng.
 
+## Cài đặt thông báo
+
+Làm một lần cho mỗi project Supabase, sau khi đã `npm run db:push`:
+
+```bash
+npm run push:setup    # tạo khoá, lưu vào Supabase, deploy Edge Function
+```
+
+Sau này sửa `supabase/functions/push` thì chạy `npm run push:deploy`. Mỗi người tự bật trong app: **Nhà → Thông báo**.
+iPhone cần iOS 16.4 trở lên và phải thêm app vào màn hình chính trước; trang đó có hướng dẫn. Thông báo chỉ chạy trên
+HTTPS (hoặc `localhost`).
+
+Không thấy thông báo tới: xem log ở Dashboard → Edge Functions → push, và Integrations → Cron.
+
 ## Deploy Vercel
 
 Import repo, thêm 3 biến trong `.env.example` (`NEXT_PUBLIC_SITE_URL` là tên miền thật), rồi deploy.

@@ -24,7 +24,8 @@ Cho 4 anh em ở chung căn hộ tại Việt Nam. UI tiếng Việt, tiền VN�
 - `src/lib/domain`: hàm thuần có unit test, không import UI/DB
 - `src/lib/data`: đọc dữ liệu (`board.ts` dùng chung server/trình duyệt); `src/components/chores`, `src/components/finance`: màn việc nhà, chi tiêu
 - `src/lib/schemas`: Zod dùng chung client/server; `src/components/ui`: shadcn (Base UI)
-- `supabase/migrations`: schema → quyền → RLS → onboarding → việc nhà → chi tiêu; `supabase/seed.sql`: dữ liệu mẫu
+- Thông báo: `supabase/functions/push` (Edge Function, Deno), `src/lib/pwa.ts`, `public/sw.js`, `src/components/notifications`
+- `supabase/migrations`: schema → quyền → RLS → onboarding → việc nhà → chi tiêu → thông báo → cron; `supabase/seed.sql`: dữ liệu mẫu
 
 ## Quy tắc
 - Stack bắt buộc: Next.js App Router, TS strict, Tailwind, shadcn/ui, Supabase, TanStack Query, React Hook Form,
@@ -37,6 +38,8 @@ Cho 4 anh em ở chung căn hộ tại Việt Nam. UI tiếng Việt, tiền VN�
   ghi qua Server Action. Hàm mà server cần gọi không được đặt trong file `"use client"`.
 - Màn chi tiêu tải trên server, làm mới bằng `revalidatePath` trong Server Action (chưa có realtime). Form gọi action qua `useAction()`.
 - Hiện tiền bằng `formatVnd()`, nhập tiền bằng `AmountField`, chia tiền bằng `computeSplit()`.
+- Thông báo mới: gọi `private.notify(...)` trong trigger hoặc `private.run_household`; không gửi push từ app. Loại mới thì
+  thêm vào check của `notification_settings` và `src/lib/domain/notifications.ts`.
 - Ngày là chuỗi `yyyy-MM-dd` theo giờ VN, dùng `src/lib/domain/dates.ts`.
 - Dữ liệu từ Supabase phải parse bằng Zod trước khi dùng.
 - Không commit secret; biến mới thì cập nhật `.env.example`.

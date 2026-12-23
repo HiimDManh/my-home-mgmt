@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { z } from "zod";
-import { signOut } from "@/app/auth/actions";
 import { PageTitle } from "@/components/centered-page";
-import { Button } from "@/components/ui/button";
+import { SignOutButton } from "@/components/notifications/sign-out-button";
 import { can, requireMember } from "@/lib/auth";
 import { ROLE_LABEL, ROLES } from "@/lib/domain/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -27,6 +27,16 @@ export default async function HomePage() {
   return (
     <>
       <PageTitle title={me.households.name} />
+      <Link
+        href="/nha/thong-bao"
+        className="flex min-h-14 items-center justify-between gap-4 rounded-lg border px-4 py-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <span>
+          Thông báo
+          <span className="block text-xs text-muted-foreground">Bật nhắc việc, hoá đơn trên máy này</span>
+        </span>
+        <span aria-hidden>→</span>
+      </Link>
       <section aria-labelledby="members" className="space-y-2">
         <h2 id="members" className="font-medium">Thành viên</h2>
         <ul className="divide-y rounded-lg border">
@@ -49,9 +59,7 @@ export default async function HomePage() {
           accountName: bank.data?.bank_account_name ?? "",
         }}
       />
-      <form action={signOut}>
-        <Button type="submit" variant="outline" className="h-11 w-full">Đăng xuất</Button>
-      </form>
+      <SignOutButton />
     </>
   );
 }

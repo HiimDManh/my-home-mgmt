@@ -22,6 +22,11 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
 - **Đóng hoá đơn chọn nguồn tiền mỗi lần:** người phụ trách ứng, hoặc quỹ chung (cần `fund.manage`).
 - **Cả nhà xem được toàn bộ sổ nợ.**
 
+- **Nhắc việc hai lần một ngày:** tóm tắt 7:00, và 20:00 cho người còn việc hôm nay chưa xong (gộp một thông báo).
+- **Việc quá hạn nhắc một lần,** trong tóm tắt sáng hôm sau, chỉ người phụ trách.
+- **Hoá đơn:** nhắc người phụ trách trước 3 ngày và 1 ngày; quá hạn thì nhắc cả nhà mỗi ngày một lần tới khi đóng.
+- **Thông báo phát sinh trong giờ yên lặng (23:00–6:30) dời tới 6:30.**
+
 ## Kỹ thuật
 - **Phần lẻ dồn cho người trả** ở cả chia đều và theo tỷ lệ; người trả không tham gia hoặc trả từ quỹ thì về người đầu tiên.
 - **Khoản chi chỉ ghi qua RPC** (`save_expense`, `pay_bill`, `delete_expense`); quyền ghi thẳng bảng đã thu hồi.
@@ -30,10 +35,10 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
 - **Xoay vòng hoá đơn tính bằng SQL** (`private.bill_assignee`) để cron giai đoạn 3 gọi lại `ensure_bill_cycles()`.
 - **VietQR:** `get_payment_info` chỉ trả tài khoản khi người gọi đang nợ và người kia đang được nhận. Ảnh lấy từ
   img.vietqr.io nên số tài khoản có gửi tới dịch vụ này, theo đặc tả.
-- **Ngày lặp tính bằng TypeScript** (`src/lib/domain/recurrence.ts`), DB chỉ nhận danh sách ngày. Chưa có cron nên lịch được
-  bù khi có người mở Hôm nay hoặc Việc nhà. Chỉ nhận 4 dạng rrule do app tạo.
+- **Ngày lặp tính bằng TypeScript** (`src/lib/domain/recurrence.ts`), DB chỉ nhận danh sách ngày. Lịch được
+  bù trước 14 ngày khi có người mở Hôm nay hoặc Việc nhà; cron không sinh lịch, nên 14 ngày không ai mở app thì hết việc để nhắc. Chỉ nhận 4 dạng rrule do app tạo.
 - **Ngày 29–31 hằng tháng:** tháng ngắn lấy ngày cuối tháng.
-- **Quá hạn suy ra từ ngày**, chưa ghi `status = 'overdue'`. Việc lặp lại không ai nhận thì qua ngày không nhắc nữa.
+- **Quá hạn trên giao diện suy ra từ ngày**; cron ghi thêm `status = 'overdue'` nên lọc việc chưa xong phải tính cả hai. Việc lặp lại không ai nhận thì qua ngày không nhắc nữa.
 - **Member hoàn tác được trong 24 giờ**; người quản lý lịch thì không giới hạn.
 - **Số điện thoại, tài khoản ngân hàng ở bảng `member_private`**, không nằm trong `members` như đặc tả:
   RLS chặn theo dòng, không theo cột.
@@ -43,3 +48,10 @@ Mỗi mục: quyết định và lý do. "Chờ xác nhận" = agent chọn tạ
 - **Test RLS bằng PGlite** vì máy không có Docker; `supabase/tests/db.ts` giả lập phần `auth` tối thiểu.
 - **Email dùng `token_hash`** thay vì `code`: `code` chỉ mở được trên đúng trình duyệt đã bấm gửi.
 - **Kết quả Supabase parse bằng Zod**, chưa sinh kiểu tự động; sau khi `supabase link` có thể dùng `npm run db:types`.
+- **Thông báo đi qua hàng đợi trong bảng `notifications`:** trigger và cron chỉ ghi dòng (`private.notify`); `private.tick()` chạy mỗi
+  phút, có dòng tới giờ (`send_after`) thì gọi Edge Function `push`. Vì vậy thông báo tới trễ tối đa khoảng một phút.
+- **Không báo cho chính người thao tác;** khoản chi sửa lại không báo lần nữa. Gửi lỗi thì thử lại sau 5 phút, tối đa 5 lần.
+- **Bật/tắt từng loại theo người** (`notification_settings`), không theo máy; cột `push_subscriptions.prefs` không dùng.
+- **Khoá:** khoá riêng VAPID chỉ nằm trong Edge Function secrets; URL, khoá gọi function và khoá công khai nằm trong Vault. App lấy
+  khoá công khai qua RPC nên không thêm biến môi trường.
+- **Service worker không cache dữ liệu**, chỉ có trang báo mất mạng: số tiền và việc cũ dễ gây hiểu nhầm.

@@ -11,9 +11,16 @@ const font = Be_Vietnam_Pro({
 export const metadata: Metadata = {
   title: { default: "Nhà Mình", template: "%s · Nhà Mình" },
   description: "Việc nhà, chi tiêu chung và lịch của cả nhà",
+  appleWebApp: { title: "Nhà Mình" },
 };
 
-export const viewport: Viewport = { viewportFit: "cover" };
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

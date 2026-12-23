@@ -20,6 +20,7 @@ const MESSAGES: Record<string, string> = {
   ALREADY_PAID: "Hoá đơn này đã đóng rồi.",
   SETTLEMENT_CONFIRMED: "Khoản này đã được xác nhận.",
   NOT_IN_DEBT: "Bạn không còn nợ người này. Tải lại trang để xem số mới.",
+  TOO_SOON: "Vừa gửi rồi, đợi một phút rồi thử lại.",
   LAST_ADMIN: "Nhà phải luôn có ít nhất một Admin.",
 };
 

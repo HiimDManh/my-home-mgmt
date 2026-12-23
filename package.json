@@ -11,6 +11,8 @@
     "test": "vitest run",
     "check": "npm run lint && npm run typecheck && npm test",
     "db:push": "supabase db push --remote",
+    "push:setup": "node scripts/push-setup.mjs",
+    "push:deploy": "supabase functions deploy push --use-api",
     "db:types": "supabase gen types --remote"
   },
   "dependencies": {

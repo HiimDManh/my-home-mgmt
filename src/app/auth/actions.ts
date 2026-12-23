@@ -38,8 +38,13 @@ export async function sendMagicLink(next: string, input: unknown): Promise<Actio
   return { ok: true, data: undefined };
 }
 
-export async function signOut() {
+/** `endpoint`: đăng ký thông báo của máy đang đăng xuất, nếu có. */
+export async function signOut(endpoint?: string) {
   const supabase = await createClient();
+  if (endpoint) {
+    const { error } = await supabase.from("push_subscriptions").delete().eq("endpoint", String(endpoint));
+    if (error) console.error(error);
+  }
   await supabase.auth.signOut({ scope: "local" });
   redirect("/dang-nhap");
 }

@@ -25,7 +25,7 @@ async function CreateHousehold() {
         Bạn sẽ là Admin. Nếu nhà đã có người tạo, đừng tạo thêm: nhờ Admin gửi link mời rồi mở link đó.
       </PageTitle>
       <CreateHouseholdForm />
-      <form action={signOut}>
+      <form action={signOut.bind(null, undefined)}>
         <Button type="submit" variant="ghost" className="h-11 w-full">Đăng xuất</Button>
       </form>
     </>

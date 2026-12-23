@@ -4,7 +4,7 @@ import { PGlite, type Results } from "@electric-sql/pglite";
 
 const root = join(import.meta.dirname, "..");
 
-// Phần tối thiểu của Supabase mà migration cần: role, schema auth, default privileges.
+// Phần tối thiểu của Supabase mà migration cần: role, auth, cron, net, vault, default privileges.
 const SUPABASE_STUB = `
   create role anon nologin;
   create role authenticated nologin;
@@ -12,6 +12,18 @@ const SUPABASE_STUB = `
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
   create publication supabase_realtime;
+  create schema extensions;
+  create schema cron;
+  create table cron.job_run_details (end_time timestamptz);
+  create table cron.job (jobname text, schedule text, command text);
+  create function cron.schedule(text, text, text) returns bigint language sql as
+    $$ insert into cron.job values ($1, $2, $3); select 1::bigint $$;
+  create schema net;
+  create table net.calls (url text, headers jsonb);
+  create function net.http_post(url text, headers jsonb, body jsonb, timeout_milliseconds integer) returns bigint
+    language sql as $$ insert into net.calls values (url, headers); select 1::bigint $$;
+  create schema vault;
+  create table vault.decrypted_secrets (name text, decrypted_secret text);
   create schema auth;
   grant usage on schema auth to anon, authenticated, service_role;
   create table auth.users (
@@ -29,7 +41,8 @@ export async function createDb({ seed = false } = {}) {
   await db.exec(SUPABASE_STUB);
   const dir = join(root, "migrations");
   for (const file of readdirSync(dir).sort()) {
-    await db.exec(readFileSync(join(dir, file), "utf8"));
+    // PGlite không có pg_cron và pg_net; đã giả lập ở trên.
+    await db.exec(readFileSync(join(dir, file), "utf8").replace(/^create extension.*$/gm, ""));
   }
   if (seed) await db.exec(readFileSync(join(root, "seed.sql"), "utf8"));
   return db;
